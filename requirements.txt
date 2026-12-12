@@ -1,0 +1,16 @@
+langchain
+langchain-community
+langchain-core
+langchain-text-splitters
+langchain-google-genai
+langchain-openai
+google-generativeai
+chromadb
+sentence-transformers
+huggingface_hub
+pymupdf
+pytesseract
+Pillow
+gradio
+python-dotenv
+unstructured
