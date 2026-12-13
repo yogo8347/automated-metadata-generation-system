@@ -345,3 +345,7 @@ Please follow PEP 8 style guidelines and add comments to any new pipeline stages
 <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0ea5c9,100:0f2b5b&height=100&section=footer" />
 
 </div>
+
+## License
+
+Released under the [MIT License](LICENSE).
