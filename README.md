@@ -10,9 +10,9 @@ Two backends:
 | `offline` (default) | nothing, no network | heuristic title / authors / keywords / extractive summary / language |
 | `gemini` | your own `GOOGLE_API_KEY` env var, `pip install ".[gemini]"` | adds LLM summary, `document_type`, `topics`; overrides offline fields when the LLM returns them |
 
-> **Status:** the offline backend and all extraction/chunking/retrieval code are tested (CI). The Gemini path is
-> tested only against a fake LLM; it has **not** been run against the live API or scored for quality, because that needs
-> a key. See [Validation](#validation) and [Limits](#limits).
+> **Status:** the offline backend is scored on real arXiv papers (title exact match about 70%, author F1 about 0.57; see
+> [Validation](#validation)) and all extraction/OCR/chunking/retrieval code is tested in CI. The Gemini path is tested only
+> against a fake LLM; it has **not** been run against the live API or scored, because that needs your key.
 
 ## Install and run
 
@@ -25,7 +25,7 @@ mars extract sample_docs/sample.pdf                    # JSON on stdout, warning
 mars extract a.pdf b.docx --out-dir out                # writes out/a.metadata.json ...
 ```
 
-Optional extras: `pip install ".[ocr]"` (also install the Tesseract program), `".[gemini]"`, `".[ui]"`.
+Optional extras: `pip install ".[ocr]"` (also install the Tesseract program; on Windows the default install folder is found automatically), `".[gemini]"`, `".[ui]"`.
 
 ```bash
 export GOOGLE_API_KEY=...      # PowerShell: $env:GOOGLE_API_KEY="..."   (never commit it; .env is git-ignored)
@@ -82,25 +82,56 @@ Everything below is reproducible: `python eval/run_eval.py` (seeded).
 | "Structured JSON output … strictly adhere to the specified structure" | No structure was ever specified; keys were whatever the model invented (the saved output has `relevant_excerpts`, `units_covered`...). |
 | Accuracy | The README reported no metric at all, and no ground truth existed. |
 
-**Offline backend on synthetic documents with known ground truth** (120 held-out test documents, 40 each of
-TXT/DOCX/PDF; 95% bootstrap CIs; settings chosen on a separate dev set with disjoint vocabulary and names, test scored once):
+**Offline backend on real documents** (62 open-access arXiv papers, Jan-Mar 2023, 8 subject areas; ground truth is
+arXiv's own title/author record; no hand labelling; split by paper ID into 26 dev / 36 test; 95% bootstrap CIs).
+Heuristics were adjusted while looking at **dev only**. The test split was scored once, blind, then re-scored on the
+final code after two generic fixes that came from other documents (the second pass is not blind, hence both rows):
 
-| Metric | Result | Simple baseline |
-|---|---|---|
-| Title exact match | 98.3% [95.8, 100] | first line: 98.3% (identical) |
-| Authors precision / recall / F1 | 0.972 / 0.976 / 0.974 (F1 CI [0.946, 0.991]) | predict no authors: F1 0 |
-| Keyword recall (planted phrases, word level) | 100% [100, 100] | top-8 unigrams: 96.9% [95.0, 98.6] |
-| Word-count relative error | TXT 0%, DOCX 0%, PDF mean 0.72% (max 1.16%, footer page numbers) | n/a |
+| Metric (test split, n=36) | First blind pass | Shipped code | Baseline |
+|---|---|---|---|
+| Title exact match | 72.2% [58.3, 86.1] | **69.4% [52.8, 83.3]** | first line of text: 16.7% [5.6, 30.6] |
+| Title fuzzy match (similarity >= 0.9) | 80.6% | 77.8% | n/a |
+| Title token F1 | 0.912 | 0.884 | first line: 0.534 |
+| Author precision / recall / F1 | 0.789 / 0.441 / 0.566 | 0.789 / 0.441 / 0.566 | predict none: F1 0 |
 
-**Read these honestly:** the synthetic set is clean and templated, the keyword "truth" is phrases the generator repeats
-verbatim, and the title baseline ties. The set is saturated and cannot separate good from mediocre; it proves the code
-works on well-formed inputs and catches regressions, **not** that accuracy on real documents is ~98%. Real-world
-accuracy of the offline heuristics and of the Gemini backend is **unmeasured**. On the one real file in the repo
-(`Problem_Statement.pdf`) the offline backend gets the title right and finds no authors (correct, there are none).
+Dev (n=26) for reference: title exact 80.8%, author F1 0.63. Ignoring PDF properties (layout and text only) scored slightly higher on the shipped code (72.2% vs 69.4% title exact, within
+noise), so the result does not depend on files carrying good properties.
+The earlier synthetic benchmark scored ~98% on titles; **that was misleading**, real papers are about 70% (sample size is small, so the
+interval is wide: roughly 53-83%). Recall for authors is low because many papers set authors one per line with
+affiliations, as superscripted lists, or in layouts the parser does not understand; when it does return authors they
+are right about 79% of the time.
 
+**OCR** (11 pages rasterised from dev papers, OCR'd with Tesseract 5.4, compared with the PDF's own text layer):
+word recall 95.1% [92.2, 97.5], word precision 94.2% [91.8, 96.5]. Speed is about 3.5 s per page on a laptop
+(a 46-page scan took 160 s). OCR'd text makes title and author guesses less reliable, and the tool warns when that happens.
 
-Not checked: scanned-PDF OCR quality (Tesseract not available in the test environment; the no-OCR warning path is tested),
-the embedding-based retrieval of the original (replaced by BM25, which needs no model download), live Gemini calls.
+**Spot checks on 8 private local files** (not part of the scores, since I had to read the true title myself): this surfaced
+two real bugs that arXiv papers did not: cover-page titles set low on the page with mixed font sizes, and OCR noise or
+URLs being accepted as a title. Both are fixed and have regression tests. Scanned photos/screenshots of web pages
+extract text fine but get a wrong title and author (there is no real title block to find).
+
+**Synthetic documents** (`python eval/run_eval.py`, 120 templated docs, seeded) remain as a fast regression test only. It
+is saturated (title 98%, keywords 100%), cannot separate good from mediocre, and the keyword truth is circular.
+
+**Summaries and keywords are not scored.** If the document has an "Abstract" heading, the abstract is used as the
+summary (found in 22 of 26 dev papers); otherwise a few extractive sentences are used. Keywords are word-frequency
+based. Neither has a measured quality figure; a ROUGE-vs-abstract score would be circular for papers.
+
+**Gemini backend: still unmeasured.** It needs your key, so I did not run it. `python eval/gemini_check.py DIR --estimate`
+(no network) says a typical arXiv paper needs about 7-8 API calls and about 36k input tokens (rough: characters/4),
+so the free tier (15 requests/minute) takes about half a minute per paper. With your own key,
+`python eval/gemini_check.py DIR --n 20` scores Gemini against the offline backend on the same dev papers, and `--final`
+does the test split. Get the PDFs with `python eval/fetch_arxiv.py DIR` (~180 MB, resumable, backs off when arXiv
+rate-limits).
+
+Not checked: embedding-based retrieval (the original used MiniLM; this version uses BM25 so no model download is needed),
+non-English documents, DOCX layouts beyond simple ones, handwritten scans.
+
+## Best fit
+
+Reports, articles and papers that have a visible title block and (ideally) an abstract. Weak on: scans of photos,
+slides, forms, anything without a title block, and non-English text. For those, expect to review the output; check
+`warnings` and `generator.field_sources`.
 
 ## Limits
 
@@ -114,7 +145,7 @@ the embedding-based retrieval of the original (replaced by BM25, which needs no 
 ## Development
 
 ```bash
-pip install -e ".[dev]" && pytest -q && python eval/run_eval.py
+pip install -e ".[dev,ocr]" && pytest -q && python eval/run_eval.py
 ```
 
 `metadata_generation.ipynb` is the original notebook, kept for history (see the banner in its first cell).

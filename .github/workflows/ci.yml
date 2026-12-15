@@ -10,7 +10,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "${{ matrix.python }}" }
-      - run: pip install -e ".[dev]"
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+      - run: pip install -e ".[dev,ocr]"
       - run: pytest -q
       - run: python eval/run_eval.py --n 60
       - run: mars extract sample_docs/sample.pdf sample_docs/sample.docx sample_docs/sample.txt --out-dir out

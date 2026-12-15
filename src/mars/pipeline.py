@@ -109,6 +109,8 @@ def generate_metadata(path: str, backend: str = "offline", llm: LLM | None = Non
                       k: int = 3, workers: int = 4) -> dict:
     ex = extract_text(path, ocr=ocr)
     warnings = list(ex.warnings)
+    if ex.ocr_pages:
+        warnings.append(f"{len(ex.ocr_pages)} page(s) were OCR'd; title/author guesses from OCR text are less reliable.")
     base = offline.extract_metadata(ex)
     meta = {k_: base[k_] for k_ in ("title", "authors", "keywords", "summary", "language")}
     sources = dict(base["field_sources"])
