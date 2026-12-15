@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mars-metadata"
+version = "0.2.0"
+description = "MARS: automated metadata generation for PDF, DOCX and TXT documents (offline baseline + optional Gemini backend)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["pymupdf>=1.23", "python-docx>=1.0"]
+
+[project.optional-dependencies]
+ocr = ["pytesseract", "Pillow"]
+gemini = ["google-genai"]
+ui = ["gradio>=4"]
+embeddings = ["sentence-transformers"]
+dev = ["pytest", "numpy"]
+
+[project.scripts]
+mars = "mars.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

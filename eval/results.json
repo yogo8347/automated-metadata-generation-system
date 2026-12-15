@@ -1,0 +1,66 @@
+{
+  "n_test": 120,
+  "chosen": "min_bigram=4,weight=8.0",
+  "dev_scores": {
+    "min_bigram=2,weight=1.5": 0.95,
+    "min_bigram=2,weight=3.0": 0.9638888888888888,
+    "min_bigram=2,weight=5.0": 0.9916666666666667,
+    "min_bigram=2,weight=8.0": 1.0,
+    "min_bigram=3,weight=1.5": 0.95,
+    "min_bigram=3,weight=3.0": 0.9638888888888888,
+    "min_bigram=3,weight=5.0": 0.9916666666666667,
+    "min_bigram=3,weight=8.0": 1.0,
+    "min_bigram=4,weight=1.5": 0.95,
+    "min_bigram=4,weight=3.0": 0.9638888888888888,
+    "min_bigram=4,weight=5.0": 0.9916666666666667,
+    "min_bigram=4,weight=8.0": 1.0
+  },
+  "title_exact": [
+    0.9833333333333333,
+    0.9583333333333334,
+    1.0
+  ],
+  "title_first_line_baseline": [
+    0.9833333333333333,
+    0.9583333333333334,
+    1.0
+  ],
+  "authors_P_R_F1": [
+    0.9716981132075472,
+    0.976303317535545,
+    0.9739952718676123
+  ],
+  "authors_F1_ci": [
+    0.9739952718676123,
+    0.946338840807763,
+    0.9914172260738786
+  ],
+  "authors_empty_baseline_F1": 0.0,
+  "keyword_recall": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "keyword_recall_unigram_baseline": [
+    0.9694444444444446,
+    0.95,
+    0.9861111111111112
+  ],
+  "word_count_rel_error_by_format": {
+    ".txt": {
+      "mean_abs": 0.0,
+      "max_abs": 0.0,
+      "n": 40
+    },
+    ".docx": {
+      "mean_abs": 0.0,
+      "max_abs": 0.0,
+      "n": 40
+    },
+    ".pdf": {
+      "mean_abs": 0.007178794077587314,
+      "max_abs": 0.011627906976744186,
+      "n": 40
+    }
+  }
+}
