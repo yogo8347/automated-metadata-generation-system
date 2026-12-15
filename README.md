@@ -1,351 +1,121 @@
-<div align="center">
+# MARS: automated metadata generation
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0f2b5b,50:1a5fa8,100:0ea5c9&height=210&section=header&text=MARS&fontSize=80&fontColor=ffffff&fontAlignY=38&desc=Automated%20Metadata%20Generation%20System&descAlignY=60&descSize=20&animation=fadeIn" />
+Turns a **PDF, DOCX or TXT** file into a structured metadata record (title, authors, keywords, summary,
+language, word count, page count) with a command line and an optional web UI.
 
-<br/>
+Two backends:
 
-[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?style=for-the-badge&logo=jupyter&logoColor=white)](https://jupyter.org)
-[![Gemini](https://img.shields.io/badge/Gemini_2.0_Flash-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev)
-[![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)](https://langchain.com)
-[![Gradio](https://img.shields.io/badge/Gradio-FF7C00?style=for-the-badge&logo=gradio&logoColor=white)](https://gradio.app)
-<br/>
+| Backend | Needs | What you get |
+|---|---|---|
+| `offline` (default) | nothing, no network | heuristic title / authors / keywords / extractive summary / language |
+| `gemini` | your own `GOOGLE_API_KEY` env var, `pip install ".[gemini]"` | adds LLM summary, `document_type`, `topics`; overrides offline fields when the LLM returns them |
 
-> **MARS** is an end-to-end automated metadata generation system that extracts semantically rich, structured metadata from unstructured documents (PDF, DOCX, TXT) using a multi-stage LLM pipeline with RAG, OCR fallback, and a Gradio web interface.
+> **Status:** the offline backend and all extraction/chunking/retrieval code are tested (CI). The Gemini path is
+> tested only against a fake LLM; it has **not** been run against the live API or scored for quality, because that needs
+> a key. See [Validation](#validation) and [Limits](#limits).
 
-<br/>
-
-**Submitted by:** Yojit Goyal (22324028)
-
-</div>
-
----
-
-## 📌 Table of Contents
-
-- [Overview](#-overview)
-- [How It Works](#-how-it-works)
-- [System Architecture](#-system-architecture)
-- [Features](#-features)
-- [Tech Stack](#-tech-stack)
-- [Installation](#-installation)
-- [Usage](#-usage)
-- [Project Structure](#-project-structure)
-- [Pipeline Steps](#-pipeline-steps-detailed)
-- [Web Interface](#-web-interface)
-- [Known Limitations](#-known-limitations)
-- [Contributing](#-contributing)
-- [License](#-license)
-
----
-
-## 🔍 Overview
-
-MARS solves the problem of **manual, inconsistent metadata tagging** on large document repositories. Given any document in PDF, DOCX, or TXT format, MARS automatically produces structured, semantically rich metadata — including title, authors, topics, keywords, summary, and more — without human intervention.
-
-The system is designed to be:
-- **Scalable** — handles large documents by chunking before LLM processing
-- **Consistent** — structured JSON output format across all document types
-- **Semantically rich** — uses RAG to ensure the most relevant sections inform metadata
-- **Accessible** — Gradio web UI requires no technical knowledge to operate
-
----
-
-## ⚙️ How It Works
-
-The pipeline follows a **5-stage process**:
-
-```
-Document Input
-     │
-     ▼
-[1] File Type Detection
-     │  .txt / .docx → Direct Text Extraction
-     │  .pdf         → PyMuPDF + OCR Fallback (Tesseract)
-     ▼
-[2] Text Chunking
-     │  RecursiveCharacterTextSplitter
-     │  chunk_size=1250, chunk_overlap=250
-     ▼
-[3] Parallel Chunk Summarization
-     │  Concurrent async API calls → Gemini 2.0 Flash
-     │  Combined summary preserving key metadata signals
-     ▼
-[4] RAG — Relevant Chunk Retrieval
-     │  LLM generates metadata-focused questions from combined summary
-     │  ChromaDB + HuggingFace all-MiniLM-L6-v2 embeddings
-     │  Top-k relevant chunks retrieved via similarity search
-     ▼
-[5] Metadata Generation
-     │  Retrieved chunks + combined summary → Gemini 2.0 Flash
-     ▼
-Structured Metadata Output (JSON)
-```
-
----
-
-## 🏗️ System Architecture
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                        MARS Pipeline                        │
-│                                                             │
-│  ┌──────────┐    ┌──────────────┐    ┌───────────────────┐  │
-│  │  Input   │───▶│  Extraction  │───▶│    Chunking       │  │
-│  │PDF/DOCX/ │    │ PyMuPDF      │    │ RecursiveChar     │  │
-│  │  TXT     │    │ Tesseract OCR│    │ TextSplitter      │  │
-│  └──────────┘    └──────────────┘    └────────┬──────────┘  │
-│                                               │             │
-│  ┌────────────────────────────────────────────▼──────────┐  │
-│  │           Parallel Summarization (Async)               │  │
-│  │           Gemini 2.0 Flash — up to 200 concurrent     │  │
-│  └───────────────────────────────┬───────────────────────┘  │
-│                                  │                          │
-│  ┌───────────────────────────────▼───────────────────────┐  │
-│  │     RAG Layer                                          │  │
-│  │  ChromaDB  ◀──  HuggingFace Embeddings (MiniLM-L6-v2) │  │
-│  │  Retriever: similarity search, k=3                    │  │
-│  └───────────────────────────────┬───────────────────────┘  │
-│                                  │                          │
-│  ┌───────────────────────────────▼───────────────────────┐  │
-│  │     Final Metadata Generation                          │  │
-│  │     Gemini 2.0 Flash  ──  Structured JSON Output      │  │
-│  └───────────────────────────────────────────────────────┘  │
-│                                                             │
-│  ┌─────────────────────────────────────────────────────┐    │
-│  │               Gradio Web Interface                  │    │
-│  │         Upload → Process → View Metadata            │    │
-│  └─────────────────────────────────────────────────────┘    │
-└─────────────────────────────────────────────────────────────┘
-```
-
----
-
-## ✨ Features
-
-- 📄 **Multi-format support** — PDF, DOCX, and TXT files
-- 🔍 **Smart OCR fallback** — detects scanned/image-heavy PDF pages using `ocr_fallback_threshold` and runs Tesseract OCR only where needed, avoiding overhead on clean PDFs
-- ✂️ **Token-aware chunking** — prevents LLM context overflow via `RecursiveCharacterTextSplitter` with chunk overlap to preserve sentence meaning across boundaries
-- ⚡ **Concurrent LLM calls** — parallel async API calls (up to 200 concurrent) for fast chunk summarization using Python `asyncio`
-- 🧠 **RAG-enhanced metadata** — uses the combined summary to auto-generate retrieval queries, ensuring the most semantically relevant document sections inform metadata
-- 🗃️ **Vector search** — ChromaDB + `all-MiniLM-L6-v2` HuggingFace embeddings for efficient similarity-based chunk retrieval
-- 📋 **Structured output** — metadata returned as clean, parseable JSON
-- 🌐 **Gradio web interface** — drag-and-drop file upload, real-time processing status, and formatted metadata display
-- 🔗 **Public URL sharing** — Gradio generates a shareable public link valid for 1 week
-
----
-
-## 🛠️ Tech Stack
-
-| Category | Technology |
-|---|---|
-| **LLM** | Google Gemini 2.0 Flash |
-| **LLM Framework** | LangChain, `langchain-google-genai` |
-| **PDF Extraction** | PyMuPDF (`fitz`) |
-| **OCR** | Tesseract via `pytesseract` |
-| **DOCX Extraction** | LangChain `UnstructuredWordDocumentLoader` |
-| **TXT Extraction** | LangChain `TextLoader` |
-| **Embeddings** | HuggingFace `all-MiniLM-L6-v2` |
-| **Vector Store** | ChromaDB |
-| **Chunking** | LangChain `RecursiveCharacterTextSplitter` |
-| **Web UI** | Gradio |
-| **Async Processing** | Python `asyncio` |
-| **Environment** | `python-dotenv` |
-
----
-
-## 📦 Installation
-
-### Prerequisites
-
-- Python 3.10+
-- Tesseract OCR installed on your system:
-  - **macOS:** `brew install tesseract`
-  - **Ubuntu/Debian:** `sudo apt-get install tesseract-ocr`
-  - **Windows:** [Download installer](https://github.com/UB-Mannheim/tesseract/wiki)
-
-### Steps
+## Install and run
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/your-username/mars-metadata-generator.git
-cd mars-metadata-generator
-
-# 2. Create and activate a virtual environment
-python -m venv venv
-source venv/bin/activate        # On Windows: venv\Scripts\activate
-
-# 3. Install Python dependencies
-pip install -r requirements.txt
-
-# 4. Set up environment variables
-cp .env.example .env
-# Open .env and add your Google Gemini API key:
-# GOOGLE_API_KEY=your_google_gemini_api_key_here
+git clone https://github.com/yogo8347/automated-metadata-generation-system
+cd automated-metadata-generation-system
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install .                                          # core: pymupdf + python-docx only
+mars extract sample_docs/sample.pdf                    # JSON on stdout, warnings on stderr
+mars extract a.pdf b.docx --out-dir out                # writes out/a.metadata.json ...
 ```
 
-### requirements.txt
-
-```
-langchain
-langchain-community
-langchain-text-splitters
-langchain-google-genai
-google-generativeai
-chromadb
-sentence-transformers
-pymupdf
-pytesseract
-Pillow
-gradio
-python-dotenv
-unstructured
-```
-
----
-
-## 🚀 Usage
-
-### Option 1: Run the Gradio Web Interface (Recommended)
-
-Open the notebook and run the **last cell** to launch the web app:
+Optional extras: `pip install ".[ocr]"` (also install the Tesseract program), `".[gemini]"`, `".[ui]"`.
 
 ```bash
-jupyter notebook metadata_generation.ipynb
+export GOOGLE_API_KEY=...      # PowerShell: $env:GOOGLE_API_KEY="..."   (never commit it; .env is git-ignored)
+mars extract report.pdf --backend gemini
+mars serve                      # local web UI on http://127.0.0.1:7860 ; add --share only if you want a public link
 ```
 
-> ⚠️ **Important:** Always run the last code cell to generate a **fresh Gradio link**. Do not use previously generated links — they expire after 1 week.
+Model name defaults to `gemini-2.5-flash`; override with `MARS_MODEL`.
 
-The terminal will display:
+### Output
+
+```json
+{"source_file": "sample.pdf", "file_type": "pdf", "title": "...", "authors": ["..."], "keywords": ["..."],
+ "summary": "...", "language": "en", "document_type": null, "topics": [],
+ "word_count": 812, "page_count": 3, "extraction": {"ocr_pages": []},
+ "generator": {"backend": "offline", "model": null, "field_sources": {"title": "...", "authors": "byline"}},
+ "warnings": []}
 ```
-* Running on local URL:  http://127.0.0.1:7860
-* Running on public URL: https://xxxxxxxxxxxxxx.gradio.live
-```
 
-Open either URL in your browser to access the interface.
+`word_count` is always computed from the extracted text (never asked of an LLM). `field_sources` says where each field
+came from. **Read `warnings`**: scanned pages without OCR, non-UTF-8 text, near-empty extraction.
 
-### Option 2: Run Step-by-Step in the Notebook
+### Errors you will see (exit code 1, one line)
 
-The notebook is organized into incremental cells so you can understand each stage:
+missing file · empty file · unsupported type (legacy `.doc` must be saved as `.docx`) · corrupt or password-protected
+file · `GOOGLE_API_KEY` not set · Gemini call failing after retries (rate-limit errors are retried with backoff,
+then reported, not silently replaced as the old notebook did).
 
-| Cell | Description |
+## How it works
+
+1. **Extract**: TXT (UTF-8, falls back to Windows-1252 with a warning), DOCX (paragraphs + tables + document
+   properties), PDF (PyMuPDF; a page is OCR'd only if it has <200 characters of text *and* images, and Tesseract exists;
+   document properties and the largest-font line on page 1 are used as title hints; junk properties like `(anonymous)` are ignored).
+2. **Offline metadata**: heuristics (title, byline parsing, frequency keywords with bigram boost, extractive summary).
+3. **Gemini backend (optional)**: chunk (1250 chars, 250 overlap) → if the text is longer than ~12k characters, summarise in
+   batches, have the LLM write three questions from the *actual* summaries, retrieve evidence with BM25 (chunk 0 is always
+   included because titles/authors live at the start) → one JSON-schema prompt → parse and type-check → merge over the offline
+   fields. Invalid JSON is retried once, then falls back to offline fields with a warning.
+
+## Validation
+
+Everything below is reproducible: `python eval/run_eval.py` (seeded). 
+
+**What the original README claimed vs. what the code did** (found by reading the notebook and its saved outputs):
+
+| Claim | Reality in the original notebook |
 |---|---|
-| Cell 3 | File type detection |
-| Cell 4 | Text extraction with OCR fallback |
-| Cell 5 | Chunking + embeddings + parallel summarization + RAG + metadata generation |
-| Cell 7 | **Full pipeline integrated into Gradio UI** ← Run this for the web app |
+| RAG queries are generated from the combined summaries | The combined-cell prompt was not an f-string, so the LLM received the literal text `{combined_summaries}` and invented questions from nothing. (Only the Gradio cell had it right.) |
+| Up to 200 concurrent calls; Gemini 2.0 Flash | Cell 5/6 use 50 and `gemini-2.0-flash`; the UI cell uses `gemini-1.5-flash`. |
+| OCR only where `ocr_fallback_threshold` says so | Only the UI cell had the threshold; cells 4/6 OCR every embedded image (icons included) and the text says so. |
+| `from metadata_generation import generate_metadata_from_file` | A notebook cannot be imported; this never worked. `sample_docs/` also did not exist. |
+| Robust to API limits | The saved output shows a 429 quota error; failed chunks became the string `Error summarizing chunk N.` and the pipeline carried on to emit metadata anyway. |
+| Word count in metadata | Computed in code, then the prompt asked the LLM to *sum LLM-reported per-chunk word counts* instead. The UI also returned a Python `set` on error (not JSON-serialisable). |
+| "Structured JSON output … strictly adhere to the specified structure" | No structure was ever specified; keys were whatever the model invented (the saved output has `relevant_excerpts`, `units_covered`...). |
+| Accuracy | The README reported no metric at all, and no ground truth existed. |
 
-### Option 3: Programmatic Usage
+**Offline backend on synthetic documents with known ground truth** (120 held-out test documents, 40 each of
+TXT/DOCX/PDF; 95% bootstrap CIs; settings chosen on a separate dev set with disjoint vocabulary and names, test scored once):
 
-```python
-import asyncio
-from metadata_generation import generate_metadata_from_file
+| Metric | Result | Simple baseline |
+|---|---|---|
+| Title exact match | 98.3% [95.8, 100] | first line: 98.3% (identical) |
+| Authors precision / recall / F1 | 0.972 / 0.976 / 0.974 (F1 CI [0.946, 0.991]) | predict no authors: F1 0 |
+| Keyword recall (planted phrases, word level) | 100% [100, 100] | top-8 unigrams: 96.9% [95.0, 98.6] |
+| Word-count relative error | TXT 0%, DOCX 0%, PDF mean 0.72% (max 1.16%, footer page numbers) | n/a |
 
-# Pass the path to your document
-result = asyncio.run(generate_metadata_from_file("path/to/your_document.pdf"))
-print(result)
+**Read these honestly:** the synthetic set is clean and templated, the keyword "truth" is phrases the generator repeats
+verbatim, and the title baseline ties. The set is saturated and cannot separate good from mediocre; it proves the code
+works on well-formed inputs and catches regressions, **not** that accuracy on real documents is ~98%. Real-world
+accuracy of the offline heuristics and of the Gemini backend is **unmeasured**. On the one real file in the repo
+(`Problem_Statement.pdf`) the offline backend gets the title right and finds no authors (correct, there are none).
+
+
+Not checked: scanned-PDF OCR quality (Tesseract not available in the test environment; the no-OCR warning path is tested),
+the embedding-based retrieval of the original (replaced by BM25, which needs no model download), live Gemini calls.
+
+## Limits
+
+- Authors are found only from a byline-like line near the top or document properties; affiliations, "et al.", or names in
+  unusual layouts are missed. Titles on cover pages with logos/dates can be wrong.
+- Language detection is English-vs-unknown only.
+- Gemini free tier: ~15 requests/minute; batching keeps calls low (~1 per 12k characters), but very large documents may still hit quota and will then fail with a clear error.
+- Text sent to Gemini leaves your machine; use `offline` for confidential documents.
+- Legacy `.doc`, images, and non-text PDFs without Tesseract are not supported.
+
+## Development
+
+```bash
+pip install -e ".[dev]" && pytest -q && python eval/run_eval.py
 ```
 
----
-
-## 📁 Project Structure
-
-```
-mars-metadata-generator/
-│
-├── 📓 metadata_generation.ipynb    # Main notebook — full pipeline + Gradio UI
-├── 📄 .env                         # API keys (not committed to git)
-├── 📄 .env.example                 # Template for environment variables
-├── 📋 README.md                    # Project documentation
-├── 📦 requirements.txt             # Python dependencies
-└── 📂 sample_docs/                 # Sample test documents
-    ├── sample.pdf
-    ├── sample.docx
-    └── sample.txt
-```
-
----
-
-## 🔬 Pipeline Steps — Detailed
-
-### Step 1: File Type Detection
-Identifies whether the input is `.txt`, `.docx`, or `.pdf` to route it to the correct extractor.
-
-```python
-def get_file_type_safely(file_path):
-    _, extension = os.path.splitext(file_path)
-    return extension.lower()
-```
-
-### Step 2: Text Extraction with OCR Fallback
-- **TXT / DOCX:** Direct extraction via LangChain loaders — no OCR needed.
-- **PDF:** PyMuPDF (`fitz`) extracts digital text page by page. If a page has images **and** fewer than `ocr_fallback_threshold = 200` characters of digital text, Tesseract OCR is applied to those image elements. This hybrid approach avoids unnecessary OCR on clean PDFs while correctly handling scanned pages.
-
-### Step 3: Chunking
-```python
-text_splitter = RecursiveCharacterTextSplitter(
-    chunk_size=1250,
-    chunk_overlap=250
-)
-```
-Splits the full document into overlapping chunks. Overlap prevents sentences from being cut mid-meaning at chunk boundaries. Each chunk is embedded and stored in ChromaDB.
-
-### Step 4: Parallel Chunk Summarization
-Up to 200 concurrent async calls go to **Gemini 2.0 Flash** — one per chunk — for brief summaries that explicitly preserve metadata signals (author names, titles, dates). All summaries are joined into a single `combined_summary`.
-
-### Step 5: RAG — Query Generation & Retrieval
-The `combined_summary` is sent to the LLM, which generates metadata-targeted retrieval questions (e.g., *"Who are the authors?"*, *"What is the primary topic?"*). These questions query ChromaDB via similarity search, returning the `k=3` most relevant chunks.
-
-### Step 6: Final Metadata Generation
-The retrieved chunks + `combined_summary` are sent together to Gemini 2.0 Flash with a structured extraction prompt. The output is a **JSON object** with fields including title, authors, abstract, keywords, document type, language, and more.
-
----
-
-## 🌐 Web Interface
-
-The Gradio interface provides:
-
-- 📁 **File upload** — drag-and-drop or browse for PDF, DOCX, or TXT files
-- 📊 **Real-time status** — live console output showing page processing, chunk count, and API call progress
-- 📋 **Metadata output** — structured JSON displayed in a readable formatted text box
-- 🔗 **Public URL** — automatically generated shareable link (valid 1 week)
-
----
-
-## ⚠️ Known Limitations
-
-| Limitation | Detail |
-|---|---|
-| **API Rate Limits** | Free-tier Gemini API is capped at 15 requests/minute. Large documents with many chunks may hit quota limits during parallel summarization. Upgrade to a paid tier for production use. |
-| **Gradio Link Expiry** | Public Gradio URLs expire after 1 week. Always regenerate by re-running the last notebook cell. |
-| **OCR Accuracy** | Tesseract performs best on clean, high-resolution scans. Handwritten or low-quality images may yield reduced extraction quality. |
-| **Very Large Documents** | Chunking + summarization is designed to stay within LLM context limits, but extremely large files may still require further chunking optimization. |
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! To contribute:
-
-1. Fork the repository
-2. Create a new branch: `git checkout -b feature/your-feature`
-3. Commit your changes: `git commit -m "Add: your feature description"`
-4. Push to the branch: `git push origin feature/your-feature`
-5. Open a Pull Request
-
-Please follow PEP 8 style guidelines and add comments to any new pipeline stages.
-
-
----
-
-<div align="center">
-
-**If MARS was useful to you, please consider giving it a ⭐**
-
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0ea5c9,100:0f2b5b&height=100&section=footer" />
-
-</div>
-
-## License
-
-Released under the [MIT License](LICENSE).
+`metadata_generation.ipynb` is the original notebook, kept for history (see the banner in its first cell).
+`skills/mars-metadata/SKILL.md` describes the tool for agent runtimes. Python 3.10+. MIT licensed.
