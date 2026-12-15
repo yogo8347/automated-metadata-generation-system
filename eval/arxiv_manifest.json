@@ -1,0 +1,720 @@
+[
+ {
+  "id": "2304.00180v1",
+  "cat": "cs.CL",
+  "title": "FCC: Fusing Conversation History and Candidate Provenance for Contextual Response Ranking in Dialogue Systems",
+  "authors": [
+   "Zihao Wang",
+   "Eugene Agichtein",
+   "Jinho Choi"
+  ]
+ },
+ {
+  "id": "2304.00173v1",
+  "cat": "cs.CL",
+  "title": "Lego-Features: Exporting modular encoder features for streaming and deliberation ASR",
+  "authors": [
+   "Rami Botros",
+   "Rohit Prabhavalkar",
+   "Johan Schalkwyk",
+   "Ciprian Chelba",
+   "Tara N. Sainath",
+   "Françoise Beaufays"
+  ]
+ },
+ {
+  "id": "2304.00171v1",
+  "cat": "cs.CL",
+  "title": "Practical Conformer: Optimizing size, speed and flops of Conformer for on-Device and cloud ASR",
+  "authors": [
+   "Rami Botros",
+   "Anmol Gulati",
+   "Tara N. Sainath",
+   "Krzysztof Choromanski",
+   "Ruoming Pang",
+   "Trevor Strohman",
+   "Weiran Wang",
+   "Jiahui Yu"
+  ]
+ },
+ {
+  "id": "2304.00121v1",
+  "cat": "cs.CL",
+  "title": "Decoding the End-to-end Writing Trajectory in Scholarly Manuscripts",
+  "authors": [
+   "Ryan Koo",
+   "Anna Martin",
+   "Linghe Wang",
+   "Dongyeop Kang"
+  ]
+ },
+ {
+  "id": "2304.00116v1",
+  "cat": "cs.CL",
+  "title": "Enhancing Large Language Models with Climate Resources",
+  "authors": [
+   "Mathias Kraus",
+   "Julia Anna Bingler",
+   "Markus Leippold",
+   "Tobias Schimanski",
+   "Chiara Colesanti Senni",
+   "Dominik Stammbach",
+   "Saeid Ashraf Vaghefi",
+   "Nicolas Webersinke"
+  ]
+ },
+ {
+  "id": "2304.00115v1",
+  "cat": "cs.CL",
+  "title": "Extracting Thyroid Nodules Characteristics from Ultrasound Reports Using Transformer-based Natural Language Processing Methods",
+  "authors": [
+   "Aman Pathak",
+   "Zehao Yu",
+   "Daniel Paredes",
+   "Elio Paul Monsour",
+   "Andrea Ortiz Rocha",
+   "Juan P. Brito",
+   "Naykky Singh Ospina",
+   "Yonghui Wu"
+  ]
+ },
+ {
+  "id": "2304.00114v1",
+  "cat": "cs.CL",
+  "title": "Dense Sparse Retrieval: Using Sparse Language Models for Inference Efficient Dense Retrieval",
+  "authors": [
+   "Daniel Campos",
+   "ChengXiang Zhai"
+  ]
+ },
+ {
+  "id": "2304.00111v1",
+  "cat": "cs.CL",
+  "title": "Identifying Symptoms of Delirium from Clinical Narratives Using Natural Language Processing",
+  "authors": [
+   "Aokun Chen",
+   "Daniel Paredes",
+   "Zehao Yu",
+   "Xiwei Lou",
+   "Roberta Brunson",
+   "Jamie N. Thomas",
+   "Kimberly A. Martinez",
+   "Robert J. Lucero",
+   "Tanja Magoc",
+   "Laurence M. Solberg",
+   "Urszula A. Snigurska",
+   "Sarah E. Ser",
+   "Mattia Prosperi",
+   "Jiang Bian",
+   "Ragnhildur I. Bjarnadottir",
+   "Yonghui Wu"
+  ]
+ },
+ {
+  "id": "2304.00177v1",
+  "cat": "cs.CV",
+  "title": "Hierarchical Vision Transformers for Cardiac Ejection Fraction Estimation",
+  "authors": [
+   "Lhuqita Fazry",
+   "Asep Haryono",
+   "Nuzulul Khairu Nissa",
+   "Sunarno",
+   "Naufal Muhammad Hirzi",
+   "Muhammad Febrian Rachmadi",
+   "Wisnu Jatmiko"
+  ]
+ },
+ {
+  "id": "2304.00176v1",
+  "cat": "cs.CV",
+  "title": "Improving extreme weather events detection with light-weight neural networks",
+  "authors": [
+   "Romain Lacombe",
+   "Hannah Grossman",
+   "Lucas Hendren",
+   "David Lüdeke"
+  ]
+ },
+ {
+  "id": "2304.00152v1",
+  "cat": "cs.CV",
+  "title": "Learning the Distribution of Errors in Stereo Matching for Joint Disparity and Uncertainty Estimation",
+  "authors": [
+   "Liyan Chen",
+   "Weihan Wang",
+   "Philippos Mordohai"
+  ]
+ },
+ {
+  "id": "2304.00145v1",
+  "cat": "cs.CV",
+  "title": "Directional Connectivity-based Segmentation of Medical Images",
+  "authors": [
+   "Ziyun Yang",
+   "Sina Farsiu"
+  ]
+ },
+ {
+  "id": "2304.00102v1",
+  "cat": "cs.CV",
+  "title": "Deep Factor Model: A Novel Approach for Motion Compensated Multi-Dimensional MRI",
+  "authors": [
+   "Yan Chen",
+   "James H. Holmes",
+   "Curtis Corum",
+   "Vincent Magnotta",
+   "Mathews Jacob"
+  ]
+ },
+ {
+  "id": "2304.00101v2",
+  "cat": "cs.CV",
+  "title": "SuperDisco: Super-Class Discovery Improves Visual Recognition for the Long-Tail",
+  "authors": [
+   "Yingjun Du",
+   "Jiayi Shen",
+   "Xiantong Zhen",
+   "Cees G. M. Snoek"
+  ]
+ },
+ {
+  "id": "2304.00058v2",
+  "cat": "cs.CV",
+  "title": "Weakly-Supervised Text-driven Contrastive Learning for Facial Behavior Understanding",
+  "authors": [
+   "Xiang Zhang",
+   "Taoyue Wang",
+   "Xiaotian Li",
+   "Huiyuan Yang",
+   "Lijun Yin"
+  ]
+ },
+ {
+  "id": "2304.00054v2",
+  "cat": "cs.CV",
+  "title": "LivePose: Online 3D Reconstruction from Monocular Video with Dynamic Camera Poses",
+  "authors": [
+   "Noah Stier",
+   "Baptiste Angles",
+   "Liang Yang",
+   "Yajie Yan",
+   "Alex Colburn",
+   "Ming Chuang"
+  ]
+ },
+ {
+  "id": "2304.00174v1",
+  "cat": "physics.optics",
+  "title": "Optical polarization evolution and transmission in multi-Ranvier-node axonal myelin-sheath waveguides",
+  "authors": [
+   "Emily Frede",
+   "Hadi Zadeh-Haghighi",
+   "Christoph Simon"
+  ]
+ },
+ {
+  "id": "2304.00131v1",
+  "cat": "physics.optics",
+  "title": "A hidden advantage of van der Waals materials for overcoming limitations in photonic integrated circuitry",
+  "authors": [
+   "Andrey A. Vyshnevyy",
+   "Georgy A. Ermolaev",
+   "Dmitriy V. Grudinin",
+   "Kirill V. Voronin",
+   "Ivan Kharichkin",
+   "Arslan Mazitov",
+   "Ivan A. Kruglov",
+   "Dmitry I. Yakubovsky",
+   "Prabhash Mishra",
+   "Roman V. Kirtaev",
+   "Aleksey V. Arsenin",
+   "Kostya S. Novoselov",
+   "Luis Martin-Moreno",
+   "Valentyn S. Volkov"
+  ]
+ },
+ {
+  "id": "2304.00130v2",
+  "cat": "physics.optics",
+  "title": "Top-down integration of a hBN quantum emitter in a monolithic photonic waveguide",
+  "authors": [
+   "Domitille Gérard",
+   "Michael Rosticher",
+   "Kenji Watanabe",
+   "Takashi Taniguchi",
+   "Julien Barjon",
+   "Stéphanie Buil",
+   "Jean-Pierre Hermier",
+   "Aymeric Delteil"
+  ]
+ },
+ {
+  "id": "2304.00093v2",
+  "cat": "physics.optics",
+  "title": "Dicke superradiance in ordered arrays of multilevel atoms",
+  "authors": [
+   "Stuart J. Masson",
+   "Jacob P. Covey",
+   "Sebastian Will",
+   "Ana Asenjo-Garcia"
+  ]
+ },
+ {
+  "id": "2304.00075v2",
+  "cat": "physics.optics",
+  "title": "Alignment and Characterisation of Remote-Refocusing Systems",
+  "authors": [
+   "Wenzhi Hong",
+   "Hugh Sparks",
+   "Chris Dunsby"
+  ]
+ },
+ {
+  "id": "2303.18179v1",
+  "cat": "physics.optics",
+  "title": "Anti-Stokes Photoluminescence in Monolayer WSe$_2$ Activated by Plasmonic Cavities through Resonant Excitation of Dark Excitons",
+  "authors": [
+   "Niclas S. Mueller",
+   "Rakesh Arul",
+   "Ashley P. Saunders",
+   "Amalya C. Johnson",
+   "Ana Sánchez-Iglesias",
+   "Shu Hu",
+   "Lukas A. Jakob",
+   "Jonathan Bar-David",
+   "Bart de Nijs",
+   "Luis M. Liz-Marzán",
+   "Fang Liu",
+   "Jeremy J. Baumberg"
+  ]
+ },
+ {
+  "id": "2303.18166v2",
+  "cat": "physics.optics",
+  "title": "Three-dimensional coherent diffraction snapshot imaging using extreme ultraviolet radiation from a free electron laser",
+  "authors": [
+   "Danny Fainozzi",
+   "Matteo Ippoliti",
+   "Fulvio Billè",
+   "Dario De Angelis",
+   "Laura Foglia",
+   "Claudio Masciovecchio",
+   "Riccardo Mincigrucci",
+   "Matteo Pancaldi",
+   "Emanuele Pedersoli",
+   "Christian M. Gunther",
+   "Bastian Pfau",
+   "Michael Schneider",
+   "Clemens Von Korff Schmising",
+   "Stefan Eisebitt",
+   "George Kourousias",
+   "Filippo Bencivenga",
+   "Flavio Capotondi"
+  ]
+ },
+ {
+  "id": "2303.18159v1",
+  "cat": "physics.optics",
+  "title": "Self-consistent description of relaxation processes in systems with ultra- and deep-strong coupling",
+  "authors": [
+   "T. T. Sergeev",
+   "A. A. Zyablovsky",
+   "E. S. Andrianov",
+   "Yu. E. Lozovik"
+  ]
+ },
+ {
+  "id": "2304.00170v2",
+  "cat": "math.PR",
+  "title": "Fixation probability in evolutionary dynamics on switching temporal networks",
+  "authors": [
+   "Jnanajyoti Bhaumik",
+   "Naoki Masuda"
+  ]
+ },
+ {
+  "id": "2304.00118v2",
+  "cat": "math.PR",
+  "title": "Nonlocal energy functionals and determinantal point processes on non-smooth domains",
+  "authors": [
+   "Zhengjiang Lin"
+  ]
+ },
+ {
+  "id": "2303.18239v1",
+  "cat": "math.PR",
+  "title": "Well-posedness results for a new class of stochastic spatio-temporal SIR-type models driven by proportional pure-jump Lévy noise",
+  "authors": [
+   "Mohamed Mehdaoui"
+  ]
+ },
+ {
+  "id": "2303.18192v2",
+  "cat": "math.PR",
+  "title": "Characterizing models in regularity structures: a quasilinear case",
+  "authors": [
+   "Markus Tempelmayr"
+  ]
+ },
+ {
+  "id": "2303.18168v2",
+  "cat": "math.PR",
+  "title": "Speeding up Langevin Dynamics by Mixing",
+  "authors": [
+   "Alexander Christie",
+   "Yuanyuan Feng",
+   "Gautam Iyer",
+   "Alexei Novikov"
+  ]
+ },
+ {
+  "id": "2303.18112v5",
+  "cat": "math.PR",
+  "title": "Parabolic stochastic quantisation of the fractional $Φ^4_3$ model in the full subcritical regime",
+  "authors": [
+   "Paweł Duch",
+   "Massimiliano Gubinelli",
+   "Paolo Rinaldi"
+  ]
+ },
+ {
+  "id": "2303.18088v1",
+  "cat": "math.PR",
+  "title": "Merge of two oppositely biased Wiener processes",
+  "authors": [
+   "Miquel Montero"
+  ]
+ },
+ {
+  "id": "2303.18082v1",
+  "cat": "math.PR",
+  "title": "Polynomial Mixing for a Weakly Damped Stochastic Nonlinear Schrödinger Equation",
+  "authors": [
+   "Jing Guo",
+   "Zhenxin Liu"
+  ]
+ },
+ {
+  "id": "2304.01347v4",
+  "cat": "q-bio.NC",
+  "title": "Temporal Dynamic Synchronous Functional Brain Network for Schizophrenia Diagnosis and Lateralization Analysis",
+  "authors": [
+   "Cheng Zhu",
+   "Ying Tan",
+   "Shuqi Yang",
+   "Jiaqing Miao",
+   "Jiayi Zhu",
+   "Huan Huang",
+   "Dezhong Yao",
+   "Cheng Luo"
+  ]
+ },
+ {
+  "id": "2303.17776v1",
+  "cat": "q-bio.NC",
+  "title": "Learning Internal Representations of 3D Transformations from 2D Projected Inputs",
+  "authors": [
+   "Marissa Connor",
+   "Bruno Olshausen",
+   "Christopher Rozell"
+  ]
+ },
+ {
+  "id": "2303.17508v1",
+  "cat": "q-bio.NC",
+  "title": "Learning in Factored Domains with Information-Constrained Visual Representations",
+  "authors": [
+   "Tailia Malloy",
+   "Miao Liu",
+   "Matthew D. Riemer",
+   "Tim Klinger",
+   "Gerald Tesauro",
+   "Chris R. Sims"
+  ]
+ },
+ {
+  "id": "2304.01355v1",
+  "cat": "q-bio.NC",
+  "title": "Adaptive SpikeDeep-Classifier: Self-organizing and self-supervised machine learning algorithm for online spike sorting",
+  "authors": [
+   "Muhammad Saif-ur-Rehman",
+   "Omair Ali",
+   "Christian Klaes",
+   "Ioannis Iossifidis"
+  ]
+ },
+ {
+  "id": "2304.01349v1",
+  "cat": "q-bio.NC",
+  "title": "Optimized EEG based mood detection with signal processing and deep neural networks for brain-computer interface",
+  "authors": [
+   "Subhrangshu Adhikary",
+   "Kushal Jain",
+   "Biswajit Saha",
+   "Deepraj Chowdhury"
+  ]
+ },
+ {
+  "id": "2303.16829v20",
+  "cat": "q-bio.NC",
+  "title": "Neural spikes as rare events",
+  "authors": [
+   "Siddharth Kackar"
+  ]
+ },
+ {
+  "id": "2303.17589v2",
+  "cat": "q-bio.NC",
+  "title": "Polarity is all you need to learn and transfer faster",
+  "authors": [
+   "Qingyang Wang",
+   "Michael A. Powell",
+   "Ali Geisa",
+   "Eric W. Bridgeford",
+   "Joshua T. Vogelstein"
+  ]
+ },
+ {
+  "id": "2303.18233v5",
+  "cat": "econ.EM",
+  "title": "Hypothesis testing on invariant subspaces of non-diagonalizable matrices with applications to network statistics",
+  "authors": [
+   "Jérôme R. Simons"
+  ]
+ },
+ {
+  "id": "2303.15170v1",
+  "cat": "econ.EM",
+  "title": "Under-Identification of Structural Models Based on Timing and Information Set Assumptions",
+  "authors": [
+   "Daniel Ackerberg",
+   "Garth Frazer",
+   "Kyoo il Kim",
+   "Yao Luo",
+   "Yingjun Su"
+  ]
+ },
+ {
+  "id": "2303.14298v5",
+  "cat": "econ.EM",
+  "title": "Sensitivity Analysis in Unconditional Quantile Effects",
+  "authors": [
+   "Julian Martinez-Iriarte"
+  ]
+ },
+ {
+  "id": "2303.14226v2",
+  "cat": "econ.EM",
+  "title": "Synthetic Combinations: A Causal Inference Framework for Combinatorial Interventions",
+  "authors": [
+   "Abhineet Agarwal",
+   "Anish Agarwal",
+   "Suhas Vijaykumar"
+  ]
+ },
+ {
+  "id": "2303.14088v2",
+  "cat": "econ.EM",
+  "title": "On the failure of the bootstrap for Chatterjee's rank correlation",
+  "authors": [
+   "Zhexiao Lin",
+   "Fang Han"
+  ]
+ },
+ {
+  "id": "2303.13795v1",
+  "cat": "econ.EM",
+  "title": "Point Identification of LATE with Two Imperfect Instruments",
+  "authors": [
+   "Rui Wang"
+  ]
+ },
+ {
+  "id": "2303.13598v3",
+  "cat": "econ.EM",
+  "title": "Bootstrap-Assisted Inference for Generalized Grenander-type Estimators",
+  "authors": [
+   "Matias D. Cattaneo",
+   "Michael Jansson",
+   "Kenichi Nagasawa"
+  ]
+ },
+ {
+  "id": "2303.13406v2",
+  "cat": "econ.EM",
+  "title": "Sequential Cauchy Combination Test for Multiple Testing Problems with Financial Applications",
+  "authors": [
+   "Nabil Bouamara",
+   "Sébastien Laurent",
+   "Shuping Shi"
+  ]
+ },
+ {
+  "id": "2304.00143v2",
+  "cat": "stat.ME",
+  "title": "Variable selection in balance regression with applications to microbiome compositional data",
+  "authors": [
+   "Jing Ma",
+   "Paizhe Xie",
+   "Kristyn Pantoja",
+   "David E. Jones"
+  ]
+ },
+ {
+  "id": "2304.00117v3",
+  "cat": "stat.ME",
+  "title": "Improving efficiency in transporting average treatment effects",
+  "authors": [
+   "Kara E. Rudolph",
+   "Nicholas T. Williams",
+   "Elizabeth A. Stuart",
+   "Ivan Diaz"
+  ]
+ },
+ {
+  "id": "2304.00074v3",
+  "cat": "stat.ME",
+  "title": "Bayesian Clustering via Fusing of Localized Densities",
+  "authors": [
+   "Alexander Dombowsky",
+   "David B. Dunson"
+  ]
+ },
+ {
+  "id": "2304.00059v3",
+  "cat": "stat.ME",
+  "title": "Resolving power: A general approach to compare the distinguishing ability of threshold-free evaluation metrics",
+  "authors": [
+   "Colin S. Beam"
+  ]
+ },
+ {
+  "id": "2303.18211v2",
+  "cat": "stat.ME",
+  "title": "A Scale-Invariant Sorting Criterion to Find a Causal Order in Additive Noise Models",
+  "authors": [
+   "Alexander G. Reisach",
+   "Myriam Tami",
+   "Christof Seiler",
+   "Antoine Chambaz",
+   "Sebastian Weichwald"
+  ]
+ },
+ {
+  "id": "2303.18167v1",
+  "cat": "stat.ME",
+  "title": "Accounting for Vibration Noise in Stochastic Measurement Errors",
+  "authors": [
+   "Lionel Voirol",
+   "Davide A. Cucci",
+   "Mucyo Karemera",
+   "Wenfei Chu",
+   "Roberto Molinari",
+   "Stéphane Guerrier"
+  ]
+ },
+ {
+  "id": "2303.18163v2",
+  "cat": "stat.ME",
+  "title": "Robust Tensor Factor Analysis",
+  "authors": [
+   "Matteo Barigozzi",
+   "Yong He",
+   "Lingxiao Li",
+   "Lorenzo Trapani"
+  ]
+ },
+ {
+  "id": "2303.18156v1",
+  "cat": "stat.ME",
+  "title": "Large Dimensional Independent Component Analysis: Statistical Optimality and Computational Tractability",
+  "authors": [
+   "Arnab Auddy",
+   "Ming Yuan"
+  ]
+ },
+ {
+  "id": "2304.00168v2",
+  "cat": "cond-mat.mtrl-sci",
+  "title": "Dynamical Scaling Reveals Topological Defects and Anomalous Evolution of a Photoinduced Phase Transition",
+  "authors": [
+   "Gal Orenstein",
+   "Ryan A. Duncan",
+   "Gilberto A. de la Pena Munoz",
+   "Yijing Huang",
+   "Viktor Krapivin",
+   "Quynh Le Nguyen",
+   "Samuel Teitelbaum",
+   "Anisha G. Singh",
+   "Roman Mankowsky",
+   "Henrik Lemke",
+   "Mathias Sander",
+   "Yunpei Deng",
+   "Christopher Arrell",
+   "Ian R. Fisher",
+   "David A. Reis",
+   "Mariano Trigo"
+  ]
+ },
+ {
+  "id": "2304.00165v1",
+  "cat": "cond-mat.mtrl-sci",
+  "title": "Significant Phonon Drag Effect in Wide Bandgap GaN and AlN",
+  "authors": [
+   "Yujie Quan",
+   "Yubi Chen",
+   "Bolin Liao"
+  ]
+ },
+ {
+  "id": "2304.00110v1",
+  "cat": "cond-mat.mtrl-sci",
+  "title": "Investigation of Cu-site disorder in undoped and doped BiCuSeO",
+  "authors": [
+   "Sheetal Jain",
+   "Christopher J. S. Heath",
+   "Dixshant Shree Shreemal",
+   "Blair W. Lebert",
+   "Ning Chen",
+   "Weifeng Chen",
+   "Young-June Kim"
+  ]
+ },
+ {
+  "id": "2304.00090v1",
+  "cat": "cond-mat.mtrl-sci",
+  "title": "Chemical Principles of Intrinsic Topological Superconductors",
+  "authors": [
+   "Fabian O. von Rohr"
+  ]
+ },
+ {
+  "id": "2304.00048v1",
+  "cat": "cond-mat.mtrl-sci",
+  "title": "Natural optical activity from density-functional perturbation theory",
+  "authors": [
+   "Asier Zabalo",
+   "Massimiliano Stengel"
+  ]
+ },
+ {
+  "id": "2303.18173v1",
+  "cat": "cond-mat.mtrl-sci",
+  "title": "How to adequately describe full range intercalation -- a two-sided approach",
+  "authors": [
+   "Yue Zhu",
+   "Joachim Maier"
+  ]
+ },
+ {
+  "id": "2303.18145v2",
+  "cat": "cond-mat.mtrl-sci",
+  "title": "Generation of spin-triplet Cooper pairs via a canted antiferromagnet",
+  "authors": [
+   "Simran Chourasia",
+   "Lina Johnsen Kamra",
+   "Irina V. Bobkova",
+   "Akashdeep Kamra"
+  ]
+ }
+]

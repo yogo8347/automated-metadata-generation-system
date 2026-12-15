@@ -138,3 +138,81 @@ def test_cli(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["title"] == DOC["title"]
     assert main(["extract", p, str(tmp_path / "missing.pdf"), "--out-dir", str(tmp_path / "o")]) == 1
     assert (tmp_path / "o" / "doc.metadata.json").exists()
+
+
+# ---- real-world layout behaviours found by scoring on arXiv papers ----
+def _pdf(tmp_path, items, name="t.pdf", meta=None):
+    """items: (x, y, text, fontsize, rotate)"""
+    pdf = pymupdf.open(); pg = pdf.new_page()
+    for x, y, t, sz, rot in items:
+        pg.insert_text((x, y), t, fontsize=sz, rotate=rot)
+    if meta: pdf.set_metadata(meta)
+    pdf.save(tmp_path / name); return str(tmp_path / name)
+
+
+def test_wrapped_title_same_size_as_authors_and_margin_stamp(tmp_path):
+    p = _pdf(tmp_path, [
+        (50, 100, "Practical Conformer: Optimizing Size and Speed", 12, 0),
+        (50, 113, "of Conformer for On-Device ASR", 12, 0),          # tight spacing: still the title
+        (50, 140, "Rami Botros*, Anmol Gulati, Tara N. Sainath", 12, 0),   # bigger gap: author block
+        (50, 180, "Abstract", 10, 0),
+        (560, 300, "arXiv:2304.00171v1 [cs.CL] 31 Mar 2023", 20, 90),     # rotated margin stamp, biggest font
+        (50, 200, "We study conformer models for speech recognition and report results on several tasks here.", 10, 0)])
+    r = generate_metadata(p)
+    assert r["title"] == "Practical Conformer: Optimizing Size and Speed of Conformer for On-Device ASR"
+    assert r["authors"] == ["Rami Botros", "Anmol Gulati", "Tara N. Sainath"]
+
+
+def test_title_tail_is_not_an_author_and_hyphen_join(tmp_path):
+    p = _pdf(tmp_path, [(50, 100, "Alignment of Remote-", 16, 0), (50, 119, "Refocusing Systems", 16, 0),
+                        (50, 150, "WENZHI HONG,1 HUGH SPARKS,1 AND CHRIS DUNSBY,1,*", 12, 0),
+                        (50, 175, "1Photonics Group, Imperial College London", 9, 0)])
+    r = generate_metadata(p)
+    assert r["title"] == "Alignment of Remote-Refocusing Systems"
+    assert r["authors"] == ["Wenzhi Hong", "Hugh Sparks", "Chris Dunsby"]
+
+
+def test_authors_one_per_line_with_affiliations(tmp_path):
+    t = tmp_path / "a.txt"
+    t.write_text("Learning Things With Care\nTailia Malloy\nRensselaer Polytechnic Institute\nmallot@rpi.edu\n"
+                 "Tim Klinger\nIBM Research AI\nAbstract\nBody text body text body text body text body text.\nSkip Me Please\n")
+    assert offline.guess_authors(extract_text(str(t)), "Learning Things With Care")[0] == ["Tailia Malloy", "Tim Klinger"]
+
+
+def test_abstract_used_as_summary():
+    text = ("Title Here\nAda Lovelace\nAbstract\n" + "We propose a method that works well on many tasks and data sets. " * 4
+            + "\n\nKeywords: x\n1 Introduction\nOther text.")
+    a = offline.find_abstract(text)
+    assert a and a.startswith("We propose") and "Keywords" not in a and "Introduction" not in a
+    assert offline.find_abstract("No heading here at all. " * 30) is None
+
+
+def test_ocr_noise_is_not_a_title():
+    assert not offline._looks_clean("�oahelper In/problems/OTEWMOAXNZUXIDA/st")
+    assert not offline._looks_clean("http://example.com/x")
+    assert offline._looks_clean("Hierarchical Vision Transformers: A Study")
+
+
+def test_real_ocr_on_image_only_pdf(tmp_path):
+    from mars.extract import _tesseract_available
+    if not _tesseract_available():
+        pytest.skip("Tesseract not installed")
+    src = _pdf(tmp_path, [(50, 100, "The quick brown fox jumps over the lazy dog near the river bank", 20, 0)], "src.pdf")
+    pix = pymupdf.open(src)[0].get_pixmap(dpi=200)
+    img = pymupdf.open(); pg = img.new_page(); pg.insert_image(pg.rect, pixmap=pix); img.save(tmp_path / "scan.pdf")
+    ex = extract_text(str(tmp_path / "scan.pdf"))
+    assert ex.ocr_pages == [1] and "quick brown fox" in ex.text.lower()
+
+
+def test_cover_page_title_set_low_on_page_with_mixed_sizes(tmp_path):
+    p = _pdf(tmp_path, [(50, 500, "Making great", 22, 0), (50, 560, "decisions", 68, 0),
+                        (50, 640, "Two experts discuss new research and tools for decision makers.", 10, 0),
+                        (50, 100, "A note about the experts who wrote this piece for readers.", 8, 0),
+                        (50, 300, "More ordinary body text appears here in a smaller font size for readers.", 9, 0)])
+    assert generate_metadata(p)["title"] == "Making great decisions"
+
+
+def test_junk_is_not_an_author_name():
+    for bad in ("A P R I L", "Stanford\u2019s Chip Heath", "Stanford\ufffds Chip Heath"):
+        assert offline.parse_author_line(bad) == []
+    assert offline.parse_author_line("Ada Lovelace, Alan M. Turing and Grace Hopper") == ["Ada Lovelace", "Alan M. Turing", "Grace Hopper"]

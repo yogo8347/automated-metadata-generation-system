@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 
 SUPPORTED = (".txt", ".docx", ".pdf")
@@ -37,7 +38,15 @@ def file_type(path: str) -> str:
 
 def _tesseract_available() -> bool:
     try:
+        import shutil
+
         import pytesseract
+
+        if not shutil.which("tesseract"):  # Windows installer does not add itself to PATH
+            for cand in (os.environ.get("TESSERACT_CMD", ""), r"C:\Program Files\Tesseract-OCR\tesseract.exe"):
+                if cand and os.path.isfile(cand):
+                    pytesseract.pytesseract.tesseract_cmd = cand
+                    break
 
         pytesseract.get_tesseract_version()
         return True
@@ -84,23 +93,50 @@ def _read_docx(path: str, ex: Extraction) -> None:
                 break
 
 
+TITLE_REL = 0.3      # a neighbouring line joins the title if its size >= TITLE_REL * largest ...
+TITLE_BODY_MULT = 1.8  # ... and >= this multiple of the page's median (character-weighted) font size
+
+
 def _largest_font_line(page) -> str | None:
-    """Text of the largest-font block on a page (a good title guess for papers/reports)."""
-    best_size, best_lines = 0.0, []
+    """Title guess from page layout: the largest-font line plus directly adjacent lines that are
+    also clearly bigger than body text (covers titles set over several lines/sizes)."""
+    lines = []  # (size, text) in reading order
+    sizes = []
+    height = page.rect.height
     for block in page.get_text("dict").get("blocks", []):
         for line in block.get("lines", []):
-            txt = "".join(s["text"] for s in line["spans"]).strip()
-            if not txt or not line["spans"]:
+            spans = [s for s in line["spans"] if s["text"].strip()]
+            if not spans:
                 continue
-            size = round(max(s["size"] for s in line["spans"]), 1)
-            if size > best_size + 0.5:
-                best_size, best_lines = size, [txt]
-            elif abs(size - best_size) <= 0.5 and best_lines:
-                best_lines.append(txt)
-    return " ".join(best_lines) if best_lines else None
+            dx, dy = line.get("dir", (1, 0))
+            txt = "".join(s["text"] for s in line["spans"]).strip()
+            # rotated margin stamps (e.g. the arXiv sidebar) and footer-margin text are not titles (cover pages often set the title low on the page)
+            if abs(dy) > 0.1 or line["bbox"][1] > 0.88 * height or re.match(r"^arxiv:", txt, re.I):
+                continue
+            size = round(max(s["size"] for s in spans), 1)
+            lines.append((size, txt, line["bbox"][1]))
+            for sp in spans:
+                sizes.extend([sp["size"]] * len(sp["text"]))
+    if not lines:
+        return None
+    sizes.sort()
+    median = sizes[len(sizes) // 2]
+    top = max(sz for sz, _, _ in lines)
+    thresh = max(TITLE_REL * top, TITLE_BODY_MULT * median)
+    i = next(k for k, (sz, _, _) in enumerate(lines) if sz == top)
+    lo = i
+    # a wrapped title has tight line spacing; a bigger gap starts the author block
+    def tight(a: int, b: int) -> bool:
+        return abs(lines[b][2] - lines[a][2]) <= 1.6 * max(lines[a][0], lines[b][0])
+    while lo > 0 and lines[lo - 1][0] >= min(thresh, top) and tight(lo - 1, lo):
+        lo -= 1
+    hi = i
+    while hi + 1 < len(lines) and lines[hi + 1][0] >= min(thresh, top) and tight(hi, hi + 1):
+        hi += 1
+    return "\n".join(t for _, t, _ in lines[lo:hi + 1])
 
 
-def _read_pdf(path: str, ex: Extraction, ocr: bool, threshold: int) -> None:
+def _read_pdf(path: str, ex: Extraction, ocr: bool, threshold: int, use_properties: bool = True) -> None:
     import pymupdf as fitz
 
     try:
@@ -109,10 +145,12 @@ def _read_pdf(path: str, ex: Extraction, ocr: bool, threshold: int) -> None:
         raise MarsError(f"Cannot open {os.path.basename(path)} as a PDF: {e}")
     if doc.needs_pass:
         raise MarsError(f"{os.path.basename(path)} is password protected.")
+    if len(doc) == 0:
+        raise MarsError(f"{os.path.basename(path)} has no readable pages (damaged PDF?).")
     ex.page_count = len(doc)
     meta = doc.metadata or {}
-    ex.title_hint = _prop(meta.get("title"))
-    ex.author_hint = _prop(meta.get("author"))
+    ex.title_hint = _prop(meta.get("title")) if use_properties else None
+    ex.author_hint = _prop(meta.get("author")) if use_properties else None
     can_ocr = ocr and _tesseract_available()
     skipped_scanned = []
     pages = []
@@ -144,7 +182,7 @@ def _read_pdf(path: str, ex: Extraction, ocr: bool, threshold: int) -> None:
     ex.text = "\n\n".join(pages)
 
 
-def extract_text(path: str, ocr: bool = True, ocr_threshold: int = 200) -> Extraction:
+def extract_text(path: str, ocr: bool = True, ocr_threshold: int = 200, use_properties: bool = True) -> Extraction:
     if not os.path.isfile(path):
         raise MarsError(f"File not found: {path}")
     ft = file_type(path)
@@ -160,7 +198,7 @@ def extract_text(path: str, ocr: bool = True, ocr_threshold: int = 200) -> Extra
     elif ft == ".docx":
         _read_docx(path, ex)
     else:
-        _read_pdf(path, ex, ocr, ocr_threshold)
+        _read_pdf(path, ex, ocr, ocr_threshold, use_properties)
     ex.text = ex.text.replace("\x00", "")
     if len(ex.text.split()) < 5:
         ex.warnings.append("Very little text could be extracted (<5 words); metadata will be unreliable.")
